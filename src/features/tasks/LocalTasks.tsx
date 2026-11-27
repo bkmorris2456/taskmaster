@@ -179,7 +179,7 @@ export function LocalTasks({
   }
   function renderRows(items: Task[]) {
     return items.length ? (
-      <ul>
+      <ul className="task-list">
         {items.map((task) => (
           <TaskRow
             key={task.id}
@@ -240,8 +240,8 @@ export function LocalTasks({
 
   return (
     <section className="text-sm" aria-label="Local tasks">
-      <div className="border-b border-line px-5 py-4 sm:px-8">
-        <p className="mb-4 text-xs leading-6 text-muted">
+      <div className="border-b border-line px-4 py-4 sm:px-6">
+        <p className="mb-3 text-xs leading-5 text-muted">
           Local-only test workspace. No account or cloud backup. Use test data
           only.
         </p>
@@ -269,20 +269,26 @@ export function LocalTasks({
             run(() => repository.create(input), 'Task saved locally.')
           }
         />
-        <p className="mt-3 text-xs leading-6 text-muted">
-          {snapshot
-            ? `${snapshot.pendingCount} changes retained locally · Not synced`
-            : 'Opening local storage…'}
-        </p>
+        <div className="mt-2 text-xs leading-6 text-muted">
+          {snapshot && (
+            <p>{snapshot.pendingCount} changes retained locally · Not synced</p>
+          )}
+          {state.kind === 'loading' && (
+            <p role="status" className="flex items-center gap-2">
+              <span className="spinner" aria-hidden="true" />
+              Opening local storage…
+            </p>
+          )}
+        </div>
       </div>
       <div
-        className="flex flex-wrap gap-2 border-b border-line px-4 py-3"
+        className="flex flex-wrap gap-1 px-4 pt-4 sm:gap-1.5 sm:px-6"
         aria-label="Task status"
       >
         {(['active', 'completed', 'all', 'deleted'] as const).map((mode) => (
           <button
             key={mode}
-            className="action"
+            className="action min-w-11 px-1 text-[0.8125rem] sm:px-3 sm:text-sm"
             aria-pressed={view === mode}
             disabled={busy}
             onClick={() => {
@@ -313,7 +319,7 @@ export function LocalTasks({
         ))}
       </div>
       {kind === 'date' && (
-        <div className="px-4 py-3">
+        <div className="px-4 pt-3 sm:px-6">
           <label className="block text-xs text-muted">
             Group dates by
             <select
@@ -366,7 +372,7 @@ export function LocalTasks({
         )}
       {kind === 'categories' && (
         <button
-          className="action m-4"
+          className="action action-primary mx-4 mt-4 sm:mx-6"
           disabled={busy || !snapshot}
           onClick={() => {
             if (
@@ -432,7 +438,7 @@ export function LocalTasks({
         />
       )}
       {editing && (
-        <div className="border-b border-line p-4">
+        <div className="workspace-panel mx-4 mt-4 bg-raised p-4 sm:mx-6">
           <TaskForm
             key={`${editing.id}:${editGeneration}`}
             task={editing}
@@ -459,8 +465,12 @@ export function LocalTasks({
           />
         </div>
       )}
-      <div className="px-5 py-2 sm:px-8">
-        <p role="status" aria-live="polite" className="text-xs leading-6">
+      <div className="px-4 sm:px-6">
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-xs leading-6 text-accent not-empty:pt-2"
+        >
           {notice}
         </p>
         {undo && (
@@ -495,10 +505,10 @@ export function LocalTasks({
         ref={listRef}
         tabIndex={-1}
         aria-label={`${view} tasks`}
-        className="focus-visible:outline-accent"
+        className="mx-4 my-3 sm:mx-6"
       >
         {state.kind === 'ready' && tasks.length === 0 && (
-          <p className="px-4 py-2 text-xs text-muted" role="status">
+          <p className="py-2 text-xs text-muted" role="status">
             No tasks match the current query.
           </p>
         )}

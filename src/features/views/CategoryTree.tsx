@@ -28,12 +28,12 @@ export function CategoryTree({
   const count = (items: Task[]) =>
     `${items.filter((task) => task.completed).length}/${items.length} completed (shown)`;
   return (
-    <div>
-      <section aria-label="Uncategorized" className="border-b border-line">
+    <div className="grid gap-3">
+      <section aria-label="Uncategorized" className="section-card">
         <div className="flex flex-wrap items-center justify-between px-4 py-2">
-          <h2 className="text-sm">
+          <h2 className="section-heading">
             Uncategorized{' '}
-            <span className="text-xs text-muted">
+            <span className="ml-1 text-xs font-normal text-muted">
               {count(tasks.filter((task) => !task.categoryId))}
             </span>
           </h2>
@@ -57,12 +57,12 @@ export function CategoryTree({
             <details
               key={category.id}
               open
-              className="border-b border-line"
+              className="section-card"
               aria-label={`Category: ${category.name}`}
             >
-              <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-semibold">
+              <summary className="section-heading min-h-11 cursor-pointer px-4 py-3">
                 {category.name}{' '}
-                <span className="text-xs font-normal text-muted">
+                <span className="ml-1 text-xs font-normal text-muted">
                   {count(assigned)}
                 </span>
               </summary>
@@ -96,7 +96,7 @@ export function CategoryTree({
                   Delete category
                 </button>
               </div>
-              <div className="border-l border-line pl-3 sm:ml-4">
+              <div className="space-y-2 px-2 pb-2 sm:px-3">
                 {rows(assigned.filter((task) => !task.groupId))}
                 {groups
                   .filter(
@@ -112,11 +112,11 @@ export function CategoryTree({
                         key={group.id}
                         open
                         aria-label={`Group: ${group.name}`}
-                        className="border-t border-line"
+                        className="section-card bg-panel"
                       >
-                        <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm">
+                        <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-bold">
                           {group.name}{' '}
-                          <span className="text-xs text-muted">
+                          <span className="ml-1 text-xs font-normal text-muted">
                             {count(members)}
                           </span>
                         </summary>

@@ -354,3 +354,7 @@ Evidence logs are `/tmp/taskmaster-certification-{native-final,pgtap-final,stand
 No local Phase 6 certification blockers remain. This is local native certification, not hosted production certification, end-to-end client convergence or a complete application security audit. Native managed-role/image changes and future migrations require renewed grants/RLS/API validation. Hosting controls, rate limits, retention capacity, full Auth/session/account-cache lifecycle, MFA recovery policy and actual multi-device client reconciliation remain their approved later-phase gates. Phase 7 requires separate explicit approval. Stop after certification.
 
 Certification cleanup: `npx supabase stop` completed successfully with backup enabled, preserving Taskmaster's local volumes. The newly started certification services are stopped; restart with db:start when separately authorized work needs them. Unrelated Docker services were left running.
+
+## Ursus frontend redesign
+
+The approved redesign is a presentation workstream across the three existing task views. Its acceptance checks cover the full frontend suite, both build modes, navigation and focus, reduced motion, offline fonts, populated responsive layouts and production isolation. See [Ursus frontend design](docs/URSUS_DESIGN.md) for the implementation details and validation record.

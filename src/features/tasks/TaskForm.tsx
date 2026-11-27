@@ -139,7 +139,7 @@ export function TaskForm({
           }
         }
       }}
-      className="space-y-3"
+      className="space-y-1"
     >
       <div className="flex flex-wrap items-end gap-2">
         <label className="min-w-0 basis-full text-xs text-muted sm:flex-1 sm:basis-0">
@@ -154,7 +154,7 @@ export function TaskForm({
             placeholder={task ? undefined : 'What needs doing?'}
           />
         </label>
-        <button className="action" type="submit" disabled={busy}>
+        <button className="action action-primary" type="submit" disabled={busy}>
           {task ? 'Save changes' : 'Create task'}
         </button>
         {cancel && (
@@ -185,7 +185,7 @@ export function TaskForm({
         </label>
       ) : (
         <details>
-          <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs text-muted">
+          <summary className="disclosure text-sm text-muted">
             Optional description
           </summary>
           <label className="block text-xs text-muted">
@@ -202,7 +202,7 @@ export function TaskForm({
         </details>
       )}
       <details open={task ? true : undefined}>
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-xs text-muted">
+        <summary className="disclosure text-sm text-muted">
           Organization and due date
         </summary>
         <div className="grid gap-3 sm:grid-cols-3">

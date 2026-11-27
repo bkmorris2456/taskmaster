@@ -10,7 +10,7 @@ Keep Taskmaster a minimal personal task manager. No collaboration, notifications
 
 Follow ARCHITECTURE.md: React components → feature use cases → transactional local repositories → Dexie; sync adapters alone access remote task APIs. Keep domain recurrence, dates, filter predicates and sorting pure and independently testable. Separate transient UI state from durable task projections. Avoid parallel server caches or direct component writes to Supabase. Use app/, domain/, features/, data/local/, data/remote/ and sync/ boundaries when implementation begins; do not create empty abstractions just to fill the layout.
 
-Build small accessible components organized by feature; extract shared primitives after real reuse. Use native HTML controls, explicit labels, focus management and restrained Tailwind styles. Dark monospace styling must not compromise readability, keyboard controls, screen readers or touch targets.
+Build small accessible components organized by feature; extract shared primitives after real reuse. Use native HTML controls, explicit labels, focus management and restrained Tailwind styles. Ursus styling must preserve readability, keyboard controls, screen reader support and touch targets.
 
 ## TypeScript and dependencies
 

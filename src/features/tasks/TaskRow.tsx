@@ -14,11 +14,8 @@ interface Props {
 
 export function TaskRow({ task, series, busy, act, startEdit }: Props) {
   return (
-    <li
-      className="border-b border-line px-4 py-2"
-      aria-label={`Task: ${task.title}`}
-    >
-      <div className="flex min-w-0 flex-wrap items-start gap-x-2">
+    <li className="task-row" aria-label={`Task: ${task.title}`}>
+      <div className="flex min-w-0 flex-wrap items-start gap-x-1">
         {!task.deletedAt && (
           <label className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
             <input
@@ -33,16 +30,18 @@ export function TaskRow({ task, series, busy, act, startEdit }: Props) {
             />
           </label>
         )}
-        <div className="min-w-0 flex-1 self-center py-2">
+        <div className="min-w-0 flex-[1_1_8rem] self-center py-2">
           <p
             className={
-              task.completed ? 'text-sm text-muted line-through' : 'text-sm'
+              task.completed
+                ? 'text-sm font-bold text-muted line-through'
+                : 'text-sm font-bold'
             }
           >
             {task.title}
           </p>
           {task.description && (
-            <p className="mt-1 whitespace-pre-wrap text-xs leading-6 text-muted">
+            <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-muted">
               {task.description}
             </p>
           )}
@@ -84,7 +83,7 @@ export function TaskRow({ task, series, busy, act, startEdit }: Props) {
             </p>
           )}
         </div>
-        <div className="ml-auto flex w-full flex-wrap justify-end gap-1 sm:w-auto">
+        <div className="ml-auto flex max-w-full flex-wrap justify-end gap-0.5">
           {task.deletedAt ? (
             <button
               className="row-action"

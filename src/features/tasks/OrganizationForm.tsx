@@ -31,7 +31,7 @@ export function OrganizationForm({
   return (
     <form
       aria-label={label}
-      className="border-b border-line p-4"
+      className="workspace-panel mx-4 mt-4 bg-raised p-4 sm:mx-6"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -56,7 +56,7 @@ export function OrganizationForm({
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <button className="action" disabled={busy}>
+        <button className="action action-primary" disabled={busy}>
           Save name
         </button>
         <button

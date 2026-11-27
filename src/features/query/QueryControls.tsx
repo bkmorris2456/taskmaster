@@ -48,7 +48,7 @@ export function QueryControls({
       .map(([key]) => `${key} date`),
   ].filter(Boolean);
   return (
-    <div className="space-y-2 border-b border-line p-4">
+    <div className="space-y-2 border-b border-line px-4 py-3 sm:px-6">
       <div className="flex flex-wrap items-end gap-3">
         <label className="min-w-0 basis-full text-xs text-muted sm:flex-1 sm:basis-0">
           Search tasks
@@ -90,9 +90,7 @@ export function QueryControls({
         · Sort: {sortLabels[sorts.indexOf(query.sort)]}
       </p>
       <details>
-        <summary className="inline-flex min-h-11 cursor-pointer items-center">
-          Filter controls
-        </summary>
+        <summary className="disclosure font-bold">Filter controls</summary>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <label className="min-w-0 text-xs text-muted">
             Filter category

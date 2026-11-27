@@ -24,15 +24,15 @@ export function DateGroups({
     today,
   );
   return (
-    <div>
+    <div className="grid gap-3">
       {groups.length ? (
         groups.map((group) => (
           <section
             key={group.date}
             aria-label={`Date: ${group.label}`}
-            className="border-b border-line"
+            className="section-card"
           >
-            <h2 className="px-4 py-3 text-sm">
+            <h2 className="section-heading px-4 py-3">
               {group.label}
               {group.overdue && (
                 <span className="ml-3 text-xs text-error">Overdue</span>

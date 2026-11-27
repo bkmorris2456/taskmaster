@@ -30,12 +30,36 @@ test('default view, navigation, history and direct loading render without errors
   await expect(
     page.getByRole('heading', { name: 'Date', level: 1 }),
   ).toBeVisible();
+  await page.goForward();
+  await expect(
+    page.getByRole('heading', { name: 'Big List', level: 1 }),
+  ).toBeFocused();
+  await page.goBack();
   await page.reload();
   await expect(
     page.getByRole('heading', { name: 'Date', level: 1 }),
   ).toBeVisible();
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('reduced motion keeps route and navigation feedback immediate', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/list');
+  await page.getByRole('link', { name: 'Categories', exact: true }).click();
+  const heading = page.getByRole('heading', { name: 'Categories', level: 1 });
+  await expect(heading).toBeFocused();
+  await expect(heading.locator('../..')).toHaveCSS('animation-name', 'none');
+  const indicatorDuration = await page
+    .getByRole('navigation')
+    .evaluate((nav) => {
+      const links = nav.querySelector('ul');
+      if (!links) throw new Error('Primary navigation list missing.');
+      return getComputedStyle(links, '::after').transitionDuration;
+    });
+  expect(indicatorDuration).toBe('0s');
 });
 
 test('keyboard users can skip navigation and activate each view', async ({
@@ -110,7 +134,7 @@ test('manifest and icons are valid and use standalone display', async ({
     name: 'Taskmaster',
     display: 'standalone',
     start_url: '/list',
-    theme_color: '#111413',
+    theme_color: '#0b0f0e',
   });
   for (const [name, size] of [
     ['icon-192.png', 192],

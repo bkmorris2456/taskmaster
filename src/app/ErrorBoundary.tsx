@@ -15,9 +15,7 @@ export class ErrorBoundary extends Component<
     if (this.state.failed) {
       return (
         <main className="mx-auto max-w-2xl px-6 py-16">
-          <h1 className="text-xl text-white">
-            Taskmaster couldn’t open this view.
-          </h1>
+          <h1 className="view-heading">Taskmaster couldn’t open this view.</h1>
           <p className="mt-4 text-muted">
             Reload the application to try again.
           </p>

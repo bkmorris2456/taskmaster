@@ -20,8 +20,8 @@ export default defineConfig({
         start_url: '/list',
         scope: '/',
         display: 'standalone',
-        background_color: '#111413',
-        theme_color: '#111413',
+        background_color: '#0b0f0e',
+        theme_color: '#0b0f0e',
         icons: [
           {
             src: '/icons/icon-192.png',
@@ -44,7 +44,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html}'],
+        globPatterns: ['**/*.{js,css,html,woff2}'],
         navigateFallback: '/index.html',
         navigateFallbackAllowlist: [/^\/(?:list|categories|date)?\/?$/],
         cleanupOutdatedCaches: true,

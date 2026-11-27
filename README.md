@@ -1,6 +1,8 @@
 # Taskmaster
 
-A minimal personal task manager with a dark, CLI-inspired interface. **Phases 1–5 provide offline task management; Phase 6 adds the cloud database foundation.** Categories, Date and Big List retain shared filtering, sorting and search. Supabase SQL/RPC infrastructure is implemented; authentication UI and client cloud synchronization remain unimplemented. Local native Supabase-stack certification has passed.
+A minimal personal task manager with a dark Ursus interface. **Phases 1–5 provide offline task management; Phase 6 adds the cloud database foundation.** Categories, Date and Big List retain shared filtering, sorting and search. Supabase SQL/RPC infrastructure is implemented; authentication UI and client cloud synchronization remain unimplemented. Local native Supabase-stack certification has passed.
+
+See [Ursus frontend design](docs/URSUS_DESIGN.md) for the palette, typography, interactions and redesign validation.
 
 ## Stack and installation
 

@@ -84,6 +84,8 @@ Use CSP compatible with built assets (avoid unsafe-eval/inline scripts), Referre
 
 vite-plugin-pwa uses prompt updates and static precaching, with SPA fallback excluding auth/API routes as appropriate. Supabase Auth/REST/RPC traffic stays network-only; Dexie is the explicit sensitive offline store. Public shell can load unauthenticated without revealing cached tasks. Coordinate tabs before activating/reloading; do not update during an in-flight local transaction. Pending work need not be uploaded before update, but it must be durably committed and migration-compatible; otherwise defer. Version protocol and schema independently; deploy additive server changes before clients, retain old command compatibility while offline clients exist, and refuse unsupported commands without deleting them. Deployment rollback must not run destructive down-migrations.
 
+The Ursus theme maps palette values to semantic CSS tokens and Tailwind utilities. Vite emits same-origin, versioned webfont assets for Workbox to precache alongside the public shell. Route entry animation follows the existing view lifecycle, with no navigation coordination or outgoing view held for animation. See [Ursus frontend design](docs/URSUS_DESIGN.md).
+
 ## Tradeoffs and verification sources
 
 Revision conflicts favor visible correctness over automatic merge convenience. Per-owner serialization simplifies cursor correctness at personal-task scale; it is not a design for collaborative high-throughput workloads. Retained feeds cost storage. Date-only recurrence deliberately excludes alarms and time-of-day DST ambiguity. Local plaintext enables practical offline startup but requires explicit trusted-device expectations. No UI library/state framework is required initially.

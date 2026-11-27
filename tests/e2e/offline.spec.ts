@@ -44,6 +44,15 @@ test('cached shell opens and navigates offline in a fresh page without caching A
   await expect(
     offlinePage.getByRole('heading', { name: 'Categories', level: 1 }),
   ).toBeVisible();
+  const loadedFonts = await offlinePage.evaluate(async () => {
+    const faces = await Promise.all([
+      document.fonts.load('600 24px "Clash Display"'),
+      document.fonts.load('400 14px Satoshi'),
+      document.fonts.load('700 14px Satoshi'),
+    ]);
+    return faces.map((matches) => matches.map((face) => face.status));
+  });
+  expect(loadedFonts).toEqual([['loaded'], ['loaded'], ['loaded']]);
   await offlinePage.reload();
   await expect(
     offlinePage.getByRole('heading', { name: 'Categories', level: 1 }),
@@ -59,7 +68,7 @@ test('cached shell opens and navigates offline in a fresh page without caching A
   expect(cacheUrls.length).toBeGreaterThan(0);
   expect(
     cacheUrls.every((url) =>
-      /\/(?:index\.html|manifest\.webmanifest|assets\/[^/]+\.(?:js|css)|icons\/[^/]+\.(?:png|svg))(?:\?|$)/.test(
+      /\/(?:index\.html|manifest\.webmanifest|assets\/[^/]+\.(?:js|css|woff2)|icons\/[^/]+\.(?:png|svg))(?:\?|$)/.test(
         url,
       ),
     ),

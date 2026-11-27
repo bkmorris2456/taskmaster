@@ -13,7 +13,7 @@ export function PwaStatus() {
   return (
     <aside
       aria-label="Application availability"
-      className="border-t border-line px-5 py-4 text-xs leading-6 sm:px-8"
+      className="border-t border-line px-4 py-3 text-xs leading-6 sm:px-6"
     >
       <p role="status" className="text-muted">
         {registrationFailed
@@ -23,7 +23,7 @@ export function PwaStatus() {
             : 'Application shell preview.'}
       </p>
       {updateBlocked && (
-        <p role="alert">
+        <p role="alert" className="text-error">
           Save or discard drafts and wait for local writes before updating.
         </p>
       )}
@@ -31,7 +31,7 @@ export function PwaStatus() {
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <p>A new version is available.</p>
           <button
-            className="action"
+            className="action action-primary"
             onClick={() => {
               if (
                 !window.dispatchEvent(

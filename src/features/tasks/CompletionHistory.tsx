@@ -19,12 +19,10 @@ export const CompletionHistory = memo(function CompletionHistory({
   );
   return (
     <details
-      className="border-t border-line px-5 py-3 sm:px-8"
+      className="border-t border-line px-4 py-2 sm:px-6"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary className="inline-flex min-h-11 cursor-pointer items-center">
-        Completion history
-      </summary>
+      <summary className="disclosure font-bold">Completion history</summary>
       {open && (
         <>
           <p className="py-2 text-xs text-muted">

@@ -27,29 +27,25 @@ function RouteFocus() {
 
 export function App() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-4 sm:px-8">
+    <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-3 sm:px-8">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line py-6 sm:py-8">
+      <header className="border-b border-line py-3 sm:py-4">
         <Link
           to="/list"
           aria-label="Taskmaster home"
-          className="inline-flex min-h-11 items-center gap-3 text-lg font-semibold tracking-tight"
+          className="brand inline-flex min-h-11 items-center gap-3 text-xl"
         >
           <span aria-hidden="true" className="text-accent">
             &gt;_
           </span>
           taskmaster
         </Link>
-        <span className="text-xs text-muted">A little less noise.</span>
       </header>
-      <div className="flex flex-1 flex-col gap-5 py-6 md:flex-row md:gap-8 md:py-8">
+      <div className="flex flex-1 flex-col gap-4 py-4 md:flex-row md:gap-6 md:py-6">
         <nav aria-label="Primary" className="shrink-0 md:w-44">
-          <p className="mb-3 hidden px-3 text-xs uppercase tracking-widest text-muted md:block">
-            Views
-          </p>
-          <ul className="grid grid-cols-3 gap-1 md:grid-cols-1">
+          <ul className="nav-track">
             {[
               { path: '/categories', label: 'Categories' },
               { path: '/date', label: 'Date' },
@@ -57,9 +53,6 @@ export function App() {
             ].map(({ path, label }) => (
               <li key={path}>
                 <NavLink to={path} className="nav-link">
-                  <span aria-hidden="true" className="nav-marker">
-                    &gt;
-                  </span>
                   {label}
                 </NavLink>
               </li>
@@ -69,7 +62,7 @@ export function App() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 self-stretch wrap-anywhere rounded-sm border border-line bg-panel"
+          className="workspace-panel min-w-0 flex-1 self-stretch wrap-anywhere"
         >
           <Routes>
             <Route path="/" element={<Navigate to="/list" replace />} />
@@ -82,8 +75,8 @@ export function App() {
             <Route
               path="*"
               element={
-                <div className="p-8">
-                  <h1 tabIndex={-1} className="view-heading text-xl">
+                <div className="route-enter p-5 sm:p-8">
+                  <h1 tabIndex={-1} className="view-heading">
                     View not found
                   </h1>
                   <p className="my-4 text-muted">
