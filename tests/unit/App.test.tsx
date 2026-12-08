@@ -25,7 +25,7 @@ describe('application shell', () => {
   it('defaults to Big List with no sample tasks', async () => {
     open();
     expect(
-      await screen.findByRole('heading', { name: 'Big List', level: 1 }),
+      await screen.findByRole('heading', { name: 'Taskmaster', level: 1 }),
     ).toBeTruthy();
     expect(
       screen
@@ -34,17 +34,14 @@ describe('application shell', () => {
     ).toBe('page');
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.getByRole('textbox', { name: 'Task title' })).toBeTruthy();
-    expect(screen.getByText(/Cloud sync is not available yet/)).toBeTruthy();
+    expect(screen.getByText(/Local-only test workspace/)).toBeTruthy();
   });
 
-  it('moves heading focus and updates the title when navigating', async () => {
+  it('focuses the selected segment and updates the title when navigating', async () => {
     open('/list');
     fireEvent.click(screen.getByRole('link', { name: 'Categories' }));
-    const heading = await screen.findByRole('heading', {
-      name: 'Categories',
-      level: 1,
-    });
-    await waitFor(() => expect(document.activeElement).toBe(heading));
+    const link = await screen.findByRole('link', { name: 'Categories' });
+    await waitFor(() => expect(document.activeElement).toBe(link));
     expect(document.title).toBe('Categories · Taskmaster');
     expect(
       screen
@@ -65,7 +62,7 @@ describe('application shell', () => {
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('link', { name: 'Open Big List' }));
     expect(
-      screen.getByRole('heading', { name: 'Big List', level: 1 }),
+      screen.getByRole('heading', { name: 'Taskmaster', level: 1 }),
     ).toBeTruthy();
   });
 });

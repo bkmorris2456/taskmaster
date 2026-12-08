@@ -11,7 +11,13 @@ export function useTaskQuery(
   completionView: boolean,
   deleted: boolean,
 ) {
-  const [preferences, setPreferences] = useState(() => readPreferences(key));
+  const [stored, setPreferences] = useState(() => ({
+    key,
+    ...readPreferences(key),
+  }));
+  const preferences =
+    stored.key === key ? stored : { key, ...readPreferences(key) };
+  if (stored !== preferences) setPreferences(preferences);
   const [calendar, setCalendar] = useState(() => ({
     today: civilDate(new Date()),
     zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -36,10 +42,10 @@ export function useTaskQuery(
     };
   }, []);
   const query = preferences.query;
-  const lastWritten = useRef<FilterSpec | null>(null);
+  const lastWritten = useRef<{ key: string; query: FilterSpec } | null>(null);
   const change = (next: FilterSpec) => {
-    lastWritten.current = next;
-    setPreferences({ query: next, notice: writePreferences(key, next) });
+    lastWritten.current = { key, query: next };
+    setPreferences({ key, query: next, notice: writePreferences(key, next) });
   };
   // Reconcile only once a real snapshot exists, never against the loading empty state.
   // Repair references explicitly, with visible feedback and no task/outbox writes.
@@ -61,6 +67,7 @@ export function useTaskQuery(
         group: '*',
       };
       setPreferences({
+        key,
         query: repaired,
         notice:
           'A deleted category or group filter was cleared. Task assignments were not changed.',
@@ -68,8 +75,9 @@ export function useTaskQuery(
     }
   }
   useEffect(() => {
-    if (lastWritten.current === query) return;
-    lastWritten.current = query;
+    if (lastWritten.current?.key === key && lastWritten.current.query === query)
+      return;
+    lastWritten.current = { key, query };
     const warning = writePreferences(key, query);
     // Failures are also surfaced immediately by explicit changes; initial blocked storage
     // is reported by readPreferences. Do not retry or write task storage here.

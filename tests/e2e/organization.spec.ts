@@ -1,3 +1,4 @@
+import { openDetailedCreate, openFilters } from './workspaceControls';
 import { installFailureProbe } from './storageProbe';
 import { chromium, expect, test } from '@playwright/test';
 import type { Page, Locator } from '@playwright/test';
@@ -12,7 +13,9 @@ const ownerId = '00000000-0000-4000-8000-000000000002';
 
 async function open(page: Page, path = '/categories') {
   await page.goto(path);
-  await expect(page.getByText(/changes retained locally/)).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Create task', exact: true }),
+  ).toBeEnabled();
 }
 async function category(page: Page, name: string) {
   await page.getByRole('button', { name: 'New category', exact: true }).click();
@@ -42,7 +45,9 @@ async function addTask(page: Page, container: Locator, name: string) {
     .getByRole('button', { name: 'Add task', exact: true })
     .first()
     .click();
-  const field = page.getByRole('textbox', { name: 'Task title', exact: true });
+  const field = page
+    .getByRole('dialog')
+    .getByRole('textbox', { name: 'Task title', exact: true });
   await field.fill(name);
   await field.press('Enter');
   await expect(
@@ -228,6 +233,7 @@ test('group/category deletion confirms, preserves history and atomically clears 
     ]),
   );
   expect(after.stores.completionEvents).toEqual(before.stores.completionEvents);
+  await openFilters(page);
   await page.getByRole('button', { name: 'Deleted', exact: true }).click();
   await page.getByRole('button', { name: 'Restore', exact: true }).click();
   await page.getByRole('button', { name: 'Completed', exact: true }).click();
@@ -248,16 +254,15 @@ test('chronological due/creation/completion modes share data and deadline string
   await expect(
     page.getByRole('checkbox', { name: 'Complete No deadline', exact: true }),
   ).toBeVisible();
-  await title.fill('Overdue task');
-  await page
-    .getByText('Organization and due date', { exact: true })
-    .first()
-    .click();
-  await page
-    .getByRole('form', { name: 'Create task', exact: true })
-    .getByLabel('Due date', { exact: true })
-    .fill('2020-02-29');
-  await title.press('Enter');
+  const form = await openDetailedCreate(page);
+  const detailedTitle = form.getByRole('textbox', {
+    name: 'Task title',
+    exact: true,
+  });
+  await detailedTitle.fill('Overdue task');
+  await form.getByText('Organization and due date', { exact: true }).click();
+  await form.getByLabel('Due date', { exact: true }).fill('2020-02-29');
+  await detailedTitle.press('Enter');
   await expect(
     page.getByRole('checkbox', { name: 'Complete Overdue task', exact: true }),
   ).toBeVisible();
@@ -343,7 +348,9 @@ test('offline organizational CRUD persists across reloads and a full browser res
         .getByRole('complementary', { name: 'Application availability' })
         .getByRole('status'),
     ).toHaveText('Application shell ready offline.');
-    await expect(page.getByText(/changes retained locally/)).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Create task', exact: true }),
+    ).toBeEnabled();
     await context.setOffline(true);
     await category(page, 'Offline category');
     await group(page, 'Offline category', 'Offline group');
@@ -618,14 +625,14 @@ test('real IndexedDB rolls back complete organizational cascades on queue failur
   ).toBeVisible();
 });
 
-test('quick-add organization selections reset after commit and do not produce a false unsaved-draft prompt', async ({
+test('detailed creation organization selections reset after commit and do not produce a false unsaved-draft prompt', async ({
   page,
 }) => {
   await open(page);
   await category(page, 'Capture');
   await group(page, 'Capture', 'Today');
   await page.getByRole('link', { name: 'Big List', exact: true }).click();
-  const form = page.getByRole('form', { name: 'Create task', exact: true });
+  const form = await openDetailedCreate(page);
   await form.getByText('Organization and due date', { exact: true }).click();
   await form
     .getByLabel('Category', { exact: true })
@@ -642,7 +649,11 @@ test('quick-add organization selections reset after commit and do not produce a 
       exact: true,
     }),
   ).toBeVisible();
-  await expect(form.getByLabel('Category', { exact: true })).toHaveValue('');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const fresh = await openDetailedCreate(page);
+  await fresh.getByText('Organization and due date', { exact: true }).click();
+  await expect(fresh.getByLabel('Category', { exact: true })).toHaveValue('');
+  await fresh.getByRole('button', { name: 'Cancel', exact: true }).click();
   const dialogs: string[] = [];
   page.on('dialog', (dialog) => {
     dialogs.push(dialog.message());

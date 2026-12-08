@@ -22,9 +22,7 @@ describe('PWA availability', () => {
     state.ready = false;
     state.refresh = false;
     const view = render(<PwaStatus />);
-    expect(screen.getByRole('status').textContent).toBe(
-      'Application shell preview.',
-    );
+    expect(screen.queryByRole('status')).toBeNull();
     state.ready = true;
     view.rerender(<PwaStatus />);
     expect(screen.getByRole('status').textContent).toBe(

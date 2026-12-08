@@ -8,7 +8,11 @@ interface Props {
   tasks: Task[];
   busy: boolean;
   rows: (tasks: Task[]) => ReactNode;
-  addTask: (categoryId: string | null, groupId: string | null) => void;
+  addTask: (
+    categoryId: string | null,
+    groupId: string | null,
+    trigger: HTMLButtonElement,
+  ) => void;
   manage: (
     kind: 'category' | 'group',
     row: Category | Group,
@@ -40,7 +44,7 @@ export function CategoryTree({
           <button
             className="row-action"
             disabled={busy}
-            onClick={() => addTask(null, null)}
+            onClick={(event) => addTask(null, null, event.currentTarget)}
           >
             Add task
           </button>
@@ -70,7 +74,9 @@ export function CategoryTree({
                 <button
                   className="row-action"
                   disabled={busy}
-                  onClick={() => addTask(category.id, null)}
+                  onClick={(event) =>
+                    addTask(category.id, null, event.currentTarget)
+                  }
                 >
                   Add task
                 </button>
@@ -124,7 +130,13 @@ export function CategoryTree({
                           <button
                             className="row-action"
                             disabled={busy}
-                            onClick={() => addTask(category.id, group.id)}
+                            onClick={(event) =>
+                              addTask(
+                                category.id,
+                                group.id,
+                                event.currentTarget,
+                              )
+                            }
                           >
                             Add task
                           </button>

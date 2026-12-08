@@ -11,7 +11,10 @@ test('default view, navigation, history and direct loading render without errors
   await page.goto('/');
   await expect(page).toHaveURL(/\/list$/);
   await expect(
-    page.getByRole('heading', { name: 'Big List', level: 1 }),
+    page.getByRole('link', { name: 'Big List', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
+  await expect(
+    page.getByRole('heading', { name: 'Taskmaster', level: 1 }),
   ).toBeVisible();
   for (const label of ['Categories', 'Date', 'Big List']) {
     await page
@@ -19,7 +22,7 @@ test('default view, navigation, history and direct loading render without errors
       .getByRole('link', { name: label, exact: true })
       .click();
     await expect(
-      page.getByRole('heading', { name: label, level: 1 }),
+      page.getByRole('link', { name: label, exact: true }),
     ).toBeFocused();
     await expect(
       page.getByRole('link', { name: label, exact: true }),
@@ -28,17 +31,17 @@ test('default view, navigation, history and direct loading render without errors
   }
   await page.goBack();
   await expect(
-    page.getByRole('heading', { name: 'Date', level: 1 }),
-  ).toBeVisible();
+    page.getByRole('link', { name: 'Date', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
   await page.goForward();
   await expect(
-    page.getByRole('heading', { name: 'Big List', level: 1 }),
+    page.getByRole('link', { name: 'Big List', exact: true }),
   ).toBeFocused();
   await page.goBack();
   await page.reload();
   await expect(
-    page.getByRole('heading', { name: 'Date', level: 1 }),
-  ).toBeVisible();
+    page.getByRole('link', { name: 'Date', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -49,9 +52,9 @@ test('reduced motion keeps route and navigation feedback immediate', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/list');
   await page.getByRole('link', { name: 'Categories', exact: true }).click();
-  const heading = page.getByRole('heading', { name: 'Categories', level: 1 });
-  await expect(heading).toBeFocused();
-  await expect(heading.locator('../..')).toHaveCSS('animation-name', 'none');
+  const current = page.getByRole('link', { name: 'Categories', exact: true });
+  await expect(current).toBeFocused();
+  await expect(current).toHaveCSS('animation-name', 'none');
   const indicatorDuration = await page
     .getByRole('navigation')
     .evaluate((nav) => {
@@ -59,7 +62,13 @@ test('reduced motion keeps route and navigation feedback immediate', async ({
       if (!links) throw new Error('Primary navigation list missing.');
       return getComputedStyle(links, '::after').transitionDuration;
     });
-  expect(indicatorDuration).toBe('0s');
+  expect(
+    indicatorDuration.split(', ').every((duration) => duration === '0s'),
+  ).toBe(true);
+  await expect(page.getByRole('region', { name: 'active tasks' })).toHaveCSS(
+    'animation-duration',
+    '0s',
+  );
 });
 
 test('keyboard users can skip navigation and activate each view', async ({
@@ -73,26 +82,22 @@ test('keyboard users can skip navigation and activate each view', async ({
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   await page.reload();
+  await expect(page.getByRole('button', { name: 'Create task' })).toBeEnabled();
   await page.keyboard.press('Tab'); // skip link
   await page.keyboard.press('Tab'); // brand
+  await page.keyboard.press('Tab'); // quick add input
+  await page.keyboard.press('Tab'); // quick add button
   await page.keyboard.press('Tab'); // Categories
   await expect(
     page.getByRole('link', { name: 'Categories', exact: true }),
   ).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(
-    page.getByRole('heading', { name: 'Categories', level: 1 }),
-  ).toBeFocused();
-  await page.getByRole('link', { name: 'Date', exact: true }).focus();
-  await page.keyboard.press('Enter');
-  await expect(
-    page.getByRole('heading', { name: 'Date', level: 1 }),
-  ).toBeFocused();
-  await page.getByRole('link', { name: 'Big List', exact: true }).focus();
-  await page.keyboard.press('Enter');
-  await expect(
-    page.getByRole('heading', { name: 'Big List', level: 1 }),
-  ).toBeFocused();
+  for (const name of ['Categories', 'Date', 'Big List']) {
+    const link = page.getByRole('link', { name, exact: true });
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(link).toHaveAttribute('aria-current', 'page');
+    await expect(link).toBeFocused();
+  }
 });
 
 test('small and desktop layouts fit the viewport with touch-sized navigation', async ({

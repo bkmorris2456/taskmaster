@@ -13,15 +13,17 @@ export function PwaStatus() {
   return (
     <aside
       aria-label="Application availability"
-      className="border-t border-line px-4 py-3 text-xs leading-6 sm:px-6"
+      className="px-2 py-2 text-xs leading-5"
     >
-      <p role="status" className="text-muted">
-        {registrationFailed
-          ? 'Offline setup unavailable. Reopen online to try again.'
-          : offlineReady
-            ? 'Application shell ready offline.'
-            : 'Application shell preview.'}
-      </p>
+      {registrationFailed ? (
+        <p role="alert" className="text-error">
+          Offline setup unavailable. Reopen online to try again.
+        </p>
+      ) : offlineReady ? (
+        <p role="status" className="text-muted">
+          Application shell ready offline.
+        </p>
+      ) : null}
       {updateBlocked && (
         <p role="alert" className="text-error">
           Save or discard drafts and wait for local writes before updating.

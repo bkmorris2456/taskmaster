@@ -12,7 +12,7 @@ test('standard production build cannot open the synthetic workspace', async ({
   for (const label of ['Categories', 'Date', 'Big List']) {
     await page.getByRole('link', { name: label, exact: true }).click();
     await expect(
-      page.getByRole('heading', { name: label, level: 1 }),
-    ).toBeVisible();
+      page.getByRole('link', { name: label, exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
   }
 });

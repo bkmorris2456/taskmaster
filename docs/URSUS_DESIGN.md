@@ -1,20 +1,20 @@
 # Ursus frontend design
 
-Taskmaster uses the Ursus v1.0 dark palette and typography across Big List, Categories, Date, the fallback page, and the PWA status surfaces. The desktop sidebar becomes a three-link strip below 768 CSS pixels. Both layouts expose all three routes.
+Taskmaster uses the Ursus v1.0 dark palette and typography across Big List, Categories, Date, the fallback page, and the PWA status surfaces. A centered, single-column workspace places the wordmark and quick capture above the three view segments and shared task panel at every viewport width.
 
 ## Tokens and typography
 
-| Palette token   | Value     | Role                                                              |
-| --------------- | --------- | ----------------------------------------------------------------- |
-| Obsidian        | `#0B0F0E` | Canvas, fields, secondary action fill, browser and PWA theme      |
-| Forest Charcoal | `#151C19` | Workspace and nested section surfaces                             |
-| Graphite        | `#222B27` | Elevated sections, editing panels, selected and disabled surfaces |
-| Nordic Green    | `#527D65` | Active navigation marker and card border accent                   |
-| Sage            | `#80A98B` | Keyboard focus, interactive hover, spinner and status accents     |
-| Silver          | `#D6D9D5` | Taskmaster wordmark                                               |
-| Off-White       | `#E9EDE9` | Primary text                                                      |
-| Cool Gray       | `#9AA6A0` | Secondary text and metadata                                       |
-| Slate Green     | `#35433B` | Subtle borders and dividers                                       |
+| Palette token   | Value     | Role                                                          |
+| --------------- | --------- | ------------------------------------------------------------- |
+| Obsidian        | `#0B0F0E` | Canvas, fields, secondary action fill, browser and PWA theme  |
+| Forest Charcoal | `#151C19` | Task panel and task dialog                                    |
+| Graphite        | `#222B27` | Selected, hovered and disabled surfaces                       |
+| Nordic Green    | `#527D65` | Active control marker                                         |
+| Sage            | `#80A98B` | Keyboard focus, interactive hover, spinner and status accents |
+| Silver          | `#D6D9D5` | Taskmaster wordmark                                           |
+| Off-White       | `#E9EDE9` | Primary text                                                  |
+| Cool Gray       | `#9AA6A0` | Secondary text and metadata                                   |
+| Slate Green     | `#35433B` | Subtle borders and dividers                                   |
 
 Semantic CSS properties map the palette to surfaces, text, controls and interactions. A future light theme can override those properties without redefining component styles. The primary control fill is `#466F58` for a 4.83:1 contrast ratio with Off-White. Hover uses Obsidian on Sage at 7.32:1. Cool Gray on Graphite is 5.78:1. The stronger `#697C71` control border achieves 3.27:1 against Graphite. The existing light red error color remains paired with error text and live alert semantics.
 
@@ -24,15 +24,21 @@ Fontshare's [ITF Free Font License](https://www.fontshare.com/licenses/itf-ffl) 
 
 ## Components and interaction
 
-- Shared CSS classes style primary and secondary actions, disabled controls, fields, native disclosures, section cards and task rows. Task rows use compact dividers and wrap text and actions on narrow screens. Category and date sections use elevated surfaces with a modest border and hover treatment.
-- React Router owns Back and Forward, direct links and refresh. The route indicator follows `aria-current` in 220 ms. Entering a primary view fades and slides in over 240 ms while the existing route focus runs immediately. Filters, inline editors and disclosures remain local interactions. Native confirmation prompts retain their original triggers.
-- Button feedback uses 150 ms and section hover uses 180 ms. The local workspace spinner rotates once per second while storage is opening and disappears as soon as loading resolves. Reduced motion disables the indicator, view and hover animations and leaves a static loading indicator with its status text.
-- The standard build still shows the production isolation message. The existing synthetic preview remains explicitly labeled and continues to store task data and the outbox in IndexedDB. The public asset precache is the only service worker policy change. There are no new dependencies.
+- The task toolbar keeps Active, Completed, All and search visible. Filters reveals Deleted, sort, advanced criteria and reset. Its count reflects additional criteria, a custom sort and Deleted status. Category and date sections use dividers and share the same task row as Big List.
+- QuickAdd submits the title through the existing local create command. TaskDialog hosts the shared TaskForm for editing, category/group capture and creation with details. Keyboard focus enters the title field and returns to the opener, with the task list as a fallback. Existing draft and transaction guards continue to protect edits and in-flight writes.
+- React Router owns Back, Forward, direct links and refresh. Route changes focus the selected view segment. All three segments use the same horizontal layout and at least 44 CSS pixels of height.
+- The local-only warning and pending change count remain above the task rows. Feedback, undo, storage errors and application availability retain their visible and accessible controls. The standard build displays the workspace restriction and the synthetic preview continues to use its dedicated IndexedDB workspace.
 
 ## Validation
 
-- `npm run check` passed type checking, ESLint, Prettier, 180 Vitest tests and the standard production build.
-- `npm run test:e2e` passed all 71 cases across desktop Chromium, mobile Chromium emulation and the standard production boundary. The suite builds both previews and covers local task and organization operations, query preferences, recurrence, IndexedDB rollback and restart, route and focus behavior, reduced motion, offline font loading, and exclusion of API responses from Cache Storage.
-- Chromium screenshot and overflow checks covered populated Big List, Categories and Date at 320, 768 and 1440 CSS pixels. They also checked the fallback route and its recovery link. The visual check and the route regression collected no browser console errors.
-- The first Playwright attempts hit loopback sandbox restrictions and missing NSPR/NSS libraries. The successful run used loopback permission and Ubuntu libraries extracted under `/tmp`. No system packages were installed.
-- Firefox, WebKit, physical mobile devices and assistive-technology testing were outside this run. This frontend has no sign-in or Supabase API client. Production isolation was exercised in the browser. Native Supabase certification was outside the frontend redesign run because it creates database fixtures and the redesign leaves Auth and database code alone.
+- The untouched baseline passed 180 Vitest tests and 71 Playwright cases.
+- `npm run check` passed TypeScript, ESLint, Prettier, all 180 Vitest tests and the standard production build. `npm run test:e2e` built both previews and passed all 75 cases on desktop Chromium, mobile Chromium emulation, and the production boundary. The added coverage checks duplicate capture and dialog focus. Existing cases cover draft protection, offline operation, storage rollback, recurrence, and production isolation.
+- Populated Big List, Categories and Date fit at 320, 390, 768 and 1440 CSS pixels. The advanced filters and task dialog fit at each size, the capture field stayed aligned across routes, and the browser reported zero page errors. Before and after screenshots are under `/tmp/taskmaster-visual`. Firefox, WebKit, physical devices, and assistive technology are outside this Chromium verification. Application sign-in and client cloud synchronization are staged separately. The redesign changes presentation code only, so the previously certified native Supabase stack does not require recertification for this work.
+
+## Compact navigation and motion
+
+The view segments are centered and sized by their labels. Each segment keeps a 44 CSS pixel hit target. The task pane caps its height at about ten standard rows and uses a lower viewport-relative limit on short screens. Its toolbar and matching count sit above the scroll region. Categories and date headings share that region with tasks, so taller rows and grouped views may show fewer than ten rows at once. Scroll positions are restored per view for the current workspace session. Workspace status contains the local-only warning and pending change count. Storage and offline-setup failures stay in the main UI.
+
+The shared stylesheet uses 100 ms press feedback, 170 ms control transitions, 200 ms view and dialog transitions, and 220 ms disclosures. The primary and status selections share sliding indicators. Navigation keeps the workspace subscription, capture field and toolbar mounted. Row motion follows confirmed local changes, so a filter change or unrelated snapshot update does not replay entrances. Browsers with support for native disclosure and dialog transitions animate those controls. Reduced motion makes state changes immediate.
+
+The matching count includes rows outside the scroll viewport. Date grouped by completion counts only tasks that have a current completion, including with All selected.

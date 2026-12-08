@@ -1,3 +1,4 @@
+import { openDetailedCreate, openFilters } from './workspaceControls';
 import { installFailureProbe } from './storageProbe';
 import { chromium, expect, test } from '@playwright/test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -7,7 +8,9 @@ import type { Page } from '@playwright/test';
 
 async function ready(page: Page) {
   await page.goto('/list');
-  await expect(page.getByText(/changes retained locally/)).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Create task', exact: true }),
+  ).toBeEnabled();
 }
 
 async function create(page: Page, title: string) {
@@ -56,7 +59,7 @@ async function stored(page: Page) {
   });
 }
 
-test('title-only capture, inline editing, completion, persistent undo, deletion and restore', async ({
+test('title-only capture, contextual editing, completion, persistent undo, deletion and restore', async ({
   page,
 }) => {
   await ready(page);
@@ -128,6 +131,7 @@ test('title-only capture, inline editing, completion, persistent undo, deletion 
     .getByRole('button', { name: 'Delete', exact: true })
     .click();
   await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await openFilters(page);
   await page.getByRole('button', { name: 'Deleted', exact: true }).click();
   await page.getByRole('button', { name: 'Restore', exact: true }).click();
   await page.getByRole('button', { name: 'Active', exact: true }).click();
@@ -201,6 +205,7 @@ test('all task operations persist offline through reload and a fresh application
     .getByRole('button', { name: 'Completed', exact: true })
     .click();
   await expect(restarted.getByRole('checkbox')).toHaveCount(0);
+  await openFilters(restarted);
   await restarted.getByRole('button', { name: 'Deleted', exact: true }).click();
   await expect(
     restarted.getByRole('listitem', {
@@ -354,6 +359,7 @@ test('concurrent tab edits preserve losing drafts and history snapshots', async 
     page.getByRole('checkbox', {
       name: 'Complete Other tab wins',
       exact: true,
+      includeHidden: true,
     }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Save changes', exact: true }).click();
@@ -364,7 +370,9 @@ test('concurrent tab edits preserve losing drafts and history snapshots', async 
   expect((await stored(page)).commands).toHaveLength(2);
   // A deletion in another tab must not unmount and erase the open draft.
   await other.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { includeHidden: true })).toHaveCount(
+    0,
+  );
   await expect(
     page.getByRole('textbox', { name: 'Edit title', exact: true }),
   ).toHaveValue('My unsaved edit');
@@ -374,11 +382,15 @@ test('checkbox completion is keyboard accessible and optional descriptions remai
   page,
 }) => {
   await ready(page);
-  await page.getByText('Optional description', { exact: true }).click();
-  await page
+  const form = await openDetailedCreate(page);
+  await form.getByText('Optional description', { exact: true }).click();
+  await form
     .getByRole('textbox', { name: 'Description', exact: true })
     .fill('<script>alert("no")</script>');
-  await create(page, 'Keyboard task');
+  await form
+    .getByRole('textbox', { name: 'Task title', exact: true })
+    .fill('Keyboard task');
+  await form.getByRole('button', { name: 'Create task', exact: true }).click();
   const checkbox = page.getByRole('checkbox', {
     name: 'Complete Keyboard task',
     exact: true,
@@ -403,7 +415,9 @@ test('local tasks and pending commands survive a full browser-process restart of
   try {
     const page = await persistent.newPage();
     await page.goto(`${baseURL ?? 'http://127.0.0.1:4173'}/list`);
-    await expect(page.getByText(/changes retained locally/)).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Create task', exact: true }),
+    ).toBeEnabled();
     await expect(
       page
         .getByRole('complementary', { name: 'Application availability' })
@@ -453,7 +467,7 @@ test('unavailable IndexedDB produces an actionable error instead of an empty-lis
   ).toHaveCount(0);
 });
 
-test('task text and inline editor remain usable at a 320px viewport', async ({
+test('task text and task dialog remain usable at a 320px viewport', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
@@ -481,4 +495,61 @@ test('task text and inline editor remain usable at a 320px viewport', async ({
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test('quick capture deduplicates repeated submissions and keeps keyboard focus', async ({
+  page,
+}) => {
+  await ready(page);
+  const input = page.getByPlaceholder('What needs doing?');
+  const form = page.getByRole('form', { name: 'Create task', exact: true });
+  await expect(form.getByRole('textbox')).toHaveCount(1);
+  await expect(form.getByRole('combobox')).toHaveCount(0);
+  await input.fill('One quick capture');
+  await form.evaluate((element) => {
+    if (!(element instanceof HTMLFormElement)) throw new Error('Expected form');
+    element.requestSubmit();
+    element.requestSubmit();
+  });
+  await expect(
+    page.getByRole('checkbox', { name: 'Complete One quick capture' }),
+  ).toHaveCount(1);
+  await expect(input).toHaveValue('');
+  await expect(input).toBeFocused();
+  const data = await stored(page);
+  expect(data.tasks).toHaveLength(1);
+  expect(data.commands).toHaveLength(1);
+});
+
+test('task editor keeps keyboard focus inside and returns it to the triggering row', async ({
+  page,
+}) => {
+  await ready(page);
+  await create(page, 'Edit from the keyboard');
+  const edit = page.getByRole('button', { name: 'Edit', exact: true });
+  await edit.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Edit task', exact: true });
+  const title = dialog.getByRole('textbox', {
+    name: 'Edit title',
+    exact: true,
+  });
+  await expect(title).toBeFocused();
+  await page.keyboard.press('Tab');
+  expect(
+    await dialog.evaluate((element) =>
+      element.contains(document.activeElement),
+    ),
+  ).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(edit).toBeFocused();
+  await page.keyboard.press('Enter');
+  await title.fill('Edited from the keyboard');
+  await title.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByRole('checkbox', { name: 'Complete Edited from the keyboard' }),
+  ).toBeVisible();
+  await expect(edit).toBeFocused();
 });

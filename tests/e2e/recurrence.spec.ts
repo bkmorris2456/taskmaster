@@ -1,3 +1,4 @@
+import { openDetailedCreate, openFilters } from './workspaceControls';
 import { chromium, expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -10,7 +11,9 @@ const dbName = 'taskmaster:local-preview:00000000-0000-4000-8000-000000000002';
 async function open(page: Page) {
   await page.clock.setFixedTime(new Date('2026-10-24T12:00:00Z'));
   await page.goto('/list');
-  await expect(page.getByText(/changes retained locally/)).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Create task', exact: true }),
+  ).toBeEnabled();
 }
 async function add(
   page: Page,
@@ -18,7 +21,7 @@ async function add(
   frequency = 'daily',
   date = '2026-10-21',
 ) {
-  const form = page.getByRole('form', { name: 'Create task', exact: true });
+  const form = await openDetailedCreate(page);
   await form.getByLabel('Task title', { exact: true }).fill(name);
   await form.getByText('Organization and due date', { exact: true }).click();
   await form.getByLabel('Due date', { exact: true }).fill(date);
@@ -96,15 +99,17 @@ test('daily completion skips missed slots, exposes history across views and has 
   await complete(page, 'Daily', '2026-10-25');
   for (const name of ['Categories', 'Date', 'Big List']) {
     await page.getByRole('link', { name, exact: true }).click();
-    await expect(
-      page.getByRole('heading', { name, exact: true, level: 1 }),
-    ).toBeVisible();
+    await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await expect(page.getByRole('checkbox')).toHaveCount(1);
     await expect(
       page.getByRole('listitem', { name: 'Task: Daily', exact: true }),
     ).toContainText('2026-10-25');
   }
   await page.getByRole('searchbox').fill('daily');
+  await openFilters(page);
   await page.getByLabel('Sort tasks', { exact: true }).selectOption('due-desc');
   await page.getByRole('button', { name: 'Completed', exact: true }).click();
   await expect(page.getByRole('checkbox')).toHaveCount(1);
@@ -133,8 +138,8 @@ test('monthly fallback restores the original day, skips overdue months, and pres
   await expect(page.getByRole('checkbox')).toHaveCount(3);
   await page.getByRole('link', { name: 'Date', exact: true }).click();
   await expect(
-    page.getByRole('heading', { name: 'Date', exact: true, level: 1 }),
-  ).toBeVisible();
+    page.getByRole('link', { name: 'Date', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
   await page
     .getByLabel('Group dates by', { exact: true })
     .selectOption('completed');
@@ -290,7 +295,9 @@ test('offline recurrence and exact queue/history survive a complete browser-proc
     let page = await context.newPage();
     await page.clock.setFixedTime(new Date('2026-10-24T12:00:00Z'));
     await page.goto(`${baseURL ?? 'http://127.0.0.1:4173'}/list`);
-    await expect(page.getByText(/changes retained locally/)).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Create task', exact: true }),
+    ).toBeEnabled();
     await expect(
       page.getByText('Application shell ready offline.', { exact: true }),
     ).toBeVisible();

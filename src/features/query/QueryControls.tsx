@@ -25,73 +25,119 @@ const presetLabels = [
   'No date',
 ];
 export function QueryControls({
+  kind,
   query,
   change,
   categories,
   groups,
+  view,
+  busy,
+  selectStatus,
+  createWithDetails,
+  canCreate,
 }: {
+  kind: string;
   query: FilterSpec;
   change: (query: FilterSpec) => void;
   categories: Category[];
   groups: Group[];
+  view: FilterSpec['status'] | 'deleted';
+  busy: boolean;
+  selectStatus: (mode: FilterSpec['status'] | 'deleted') => void;
+  createWithDetails: (trigger: HTMLButtonElement) => void;
+  canCreate: boolean;
 }) {
-  const [dateField, setDateField] = useState<DateMode>('created');
+  const [{ dateField, route }, setDateSelection] = useState<{
+    dateField: DateMode;
+    route: string;
+  }>({ dateField: 'created', route: kind });
+  if (route !== kind) setDateSelection({ dateField: 'created', route: kind });
   const filter = query.dates[dateField];
-  const indicator = [
-    query.status !== 'active' ? `Status: ${query.status}` : '',
-    query.category !== '*' ? 'Category' : '',
-    query.group !== '*' ? 'Group' : '',
-    query.priority !== '*' ? 'Priority' : '',
-    query.search.trim() ? 'Search' : '',
-    ...Object.entries(query.dates)
-      .filter(([, value]) => value.preset !== 'all')
-      .map(([key]) => `${key} date`),
-  ].filter(Boolean);
+  const additional = [
+    view === 'deleted',
+    query.sort !== defaultQuery().sort,
+    query.category !== '*',
+    query.group !== '*',
+    query.priority !== '*',
+    ...Object.values(query.dates).map(({ preset }) => preset !== 'all'),
+  ].filter(Boolean).length;
+
   return (
-    <div className="space-y-2 border-b border-line px-4 py-3 sm:px-6">
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="min-w-0 basis-full text-xs text-muted sm:flex-1 sm:basis-0">
-          Search tasks
+    <div className="task-toolbar">
+      <div className="toolbar-main">
+        <div className="task-status" role="group" aria-label="Task status">
+          {(['active', 'completed', 'all'] as const).map((mode) => (
+            <button
+              key={mode}
+              className="row-action"
+              aria-pressed={view === mode}
+              disabled={busy}
+              onClick={() => selectStatus(mode)}
+            >
+              {mode[0]?.toUpperCase()}
+              {mode.slice(1)}
+            </button>
+          ))}
+        </div>
+        <label className="toolbar-search">
+          <span className="sr-only">Search tasks</span>
           <input
             type="search"
-            className="field mt-1 w-full"
+            className="field w-full"
+            placeholder="Search tasks"
             value={query.search}
             onChange={(event) =>
               change({ ...query, search: event.target.value })
             }
           />
         </label>
-        <label className="min-w-0 text-xs text-muted">
-          Sort tasks
-          <select
-            className="field mt-1 block max-w-full"
-            aria-label="Sort tasks"
-            value={query.sort}
-            onChange={(event) => {
-              const sort = sorts.find((value) => value === event.target.value);
-              if (sort) change({ ...query, sort });
-            }}
-          >
-            {sorts.map((sort, index) => (
-              <option key={sort} value={sort}>
-                {sortLabels[index]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className="action" onClick={() => change(defaultQuery())}>
-          Reset filters
-        </button>
       </div>
-      <p className="text-xs text-muted" aria-live="polite">
-        {indicator.length
-          ? `Filters: ${indicator.join(' · ')}`
-          : 'No additional filters'}{' '}
-        · Sort: {sortLabels[sorts.indexOf(query.sort)]}
-      </p>
-      <details>
-        <summary className="disclosure font-bold">Filter controls</summary>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <details key={kind} className="toolbar-filters">
+        <summary className="action">
+          Filters
+          <span aria-live="polite">{additional ? ` · ${additional}` : ''}</span>
+        </summary>
+        <div className="flex flex-wrap items-center gap-2 pt-3">
+          <button
+            className="action"
+            aria-pressed={view === 'deleted'}
+            disabled={busy}
+            onClick={() => selectStatus('deleted')}
+          >
+            Deleted
+          </button>
+          <button className="row-action" onClick={() => change(defaultQuery())}>
+            Reset filters
+          </button>
+          <button
+            className="row-action"
+            disabled={busy || !canCreate}
+            onClick={(event) => createWithDetails(event.currentTarget)}
+          >
+            Create with details
+          </button>
+        </div>
+        <div className="grid gap-3 py-3 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="min-w-0 text-xs text-muted">
+            Sort tasks
+            <select
+              className="field mt-1 block max-w-full"
+              aria-label="Sort tasks"
+              value={query.sort}
+              onChange={(event) => {
+                const sort = sorts.find(
+                  (value) => value === event.target.value,
+                );
+                if (sort) change({ ...query, sort });
+              }}
+            >
+              {sorts.map((sort, index) => (
+                <option key={sort} value={sort}>
+                  {sortLabels[index]}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="min-w-0 text-xs text-muted">
             Filter category
             <select
@@ -190,7 +236,7 @@ export function QueryControls({
                   value === 'created' ||
                   value === 'completed'
                 )
-                  setDateField(value);
+                  setDateSelection({ dateField: value, route: kind });
               }}
             >
               <option value="created">Created date</option>

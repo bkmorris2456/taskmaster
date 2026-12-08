@@ -1,3 +1,8 @@
+import {
+  filterSummary,
+  openDetailedCreate,
+  openFilters,
+} from './workspaceControls';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
@@ -8,16 +13,22 @@ const preference = (view: string) =>
   `taskmaster:preferences:${database}:00000000-0000-4000-8000-000000000002:${view}:v1`;
 async function open(page: Page, path = '/list') {
   await page.goto(path);
-  await expect(page.getByText(/changes retained locally/)).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Create task', exact: true }),
+  ).toBeEnabled();
 }
 async function navigate(page: Page, name: string) {
   await page.getByRole('link', { name, exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name, level: 1, exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 }
 async function add(page: Page, title: string, priority = '', description = '') {
-  const form = page.getByRole('form', { name: 'Create task', exact: true });
+  const dialog = page.getByRole('dialog');
+  const form = (await dialog.isVisible())
+    ? dialog.getByRole('form', { name: 'Create task', exact: true })
+    : await openDetailedCreate(page);
   await form.getByLabel('Task title', { exact: true }).fill(title);
   await form
     .getByText('Organization and due date', { exact: true })
@@ -31,15 +42,6 @@ async function add(page: Page, title: string, priority = '', description = '') {
   await expect(
     page.getByRole('checkbox', { name: `Complete ${title}`, exact: true }),
   ).toBeVisible();
-}
-async function filters(page: Page) {
-  const summary = page.getByText('Filter controls', { exact: true });
-  if (
-    !(await summary.evaluate((element) =>
-      element.parentElement?.hasAttribute('open'),
-    ))
-  )
-    await summary.click();
 }
 async function queue(page: Page) {
   return page.evaluate(
@@ -94,7 +96,7 @@ test('composed queries share semantics across views and preserve separate prefer
   const before = await queue(page);
   for (const label of ['Big List', 'Categories', 'Date']) {
     await navigate(page, label);
-    await filters(page);
+    await openFilters(page);
     await page
       .getByLabel('Filter category', { exact: true })
       .selectOption({ label: 'Development' });
@@ -123,6 +125,7 @@ test('composed queries share semantics across views and preserve separate prefer
   await page.reload();
   await expect(page.getByRole('searchbox')).toHaveValue('sync');
   await expect(page.getByRole('checkbox')).toHaveCount(1);
+  await openFilters(page);
   await page
     .getByRole('button', { name: 'Reset filters', exact: true })
     .click();
@@ -191,6 +194,7 @@ test('offline query preferences survive reload; explicit Active is respected in 
   );
   await navigate(page, 'Big List');
   await page.getByRole('searchbox').fill(' alpha ');
+  await openFilters(page);
   await page
     .getByLabel('Sort tasks', { exact: true })
     .selectOption('title-desc');
@@ -222,7 +226,7 @@ test('deleting filtered containers repairs references visibly while preserving a
   const group = page.getByLabel('Group: Core', { exact: true });
   await group.getByRole('button', { name: 'Add task', exact: true }).click();
   await add(page, 'Keep task');
-  await filters(page);
+  await openFilters(page);
   await page
     .getByLabel('Filter category', { exact: true })
     .selectOption({ label: 'Development' });
@@ -250,7 +254,7 @@ test('deleting filtered containers repairs references visibly while preserving a
     '*',
   );
   await page.reload();
-  await filters(page);
+  await openFilters(page);
   await expect(page.getByLabel('Filter category', { exact: true })).toHaveValue(
     '*',
   );
@@ -266,6 +270,10 @@ test('query controls work with keyboard, custom and missing date ranges and opti
   await open(page);
   await add(page, 'Beta', 'normal');
   await add(page, 'Alpha');
+  await filterSummary(page).click();
+  await expect(page.getByLabel('Sort tasks', { exact: true })).toBeHidden();
+  await filterSummary(page).focus();
+  await page.keyboard.press('Enter');
   await page
     .getByLabel('Sort tasks', { exact: true })
     .selectOption('title-asc');
@@ -278,8 +286,7 @@ test('query controls work with keyboard, custom and missing date ranges and opti
   await expect(page.getByRole('checkbox').first()).toHaveAccessibleName(
     'Complete Beta',
   );
-  await page.getByText('Filter controls', { exact: true }).focus();
-  await page.keyboard.press('Enter');
+  await expect(filterSummary(page)).toHaveText('Filters · 1');
   await expect(
     page.getByLabel('Filter priority', { exact: true }),
   ).toBeVisible();

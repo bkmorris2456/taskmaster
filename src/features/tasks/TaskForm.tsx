@@ -9,14 +9,13 @@ interface Props {
   task?: Task;
   series?: RecurrenceSeries;
   busy: boolean;
-  save: (input: TaskInput) => Promise<boolean>;
-  cancel?: () => void;
+  save: (input: TaskInput) => Promise<void>;
+  cancel: () => void;
   dirtyChanged: (dirty: boolean) => void;
   categories?: Category[];
   groups?: Group[];
   initialCategoryId?: string | null;
   initialGroupId?: string | null;
-  focusOnMount?: boolean;
 }
 
 export function TaskForm({
@@ -30,7 +29,6 @@ export function TaskForm({
   groups = [],
   initialCategoryId = null,
   initialGroupId = null,
-  focusOnMount = false,
 }: Props) {
   const [title, setTitle] = useState(task?.title ?? '');
   const [description, setDescription] = useState(task?.description ?? '');
@@ -82,8 +80,8 @@ export function TaskForm({
     return () => dirtyChanged(false);
   }, [dirty, dirtyChanged]);
   useEffect(() => {
-    if (task || focusOnMount) titleRef.current?.focus();
-  }, [task, focusOnMount]);
+    titleRef.current?.focus();
+  }, []);
 
   return (
     <form
@@ -91,6 +89,7 @@ export function TaskForm({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
+        if (busy) return;
         void save({
           title,
           ...(recurrenceChanged
@@ -105,39 +104,7 @@ export function TaskForm({
           categoryId,
           groupId,
           dueDate: dueDate || null,
-        }).then((saved) => {
-          if (saved && !task) {
-            setTitle('');
-            setDescription('');
-            setDueDate('');
-            setPriority(null);
-            setFrequency('');
-            setAnchorDate('');
-            setTimeZone(initialZone);
-            setCategoryId(initialCategoryId);
-            setGroupId(initialGroupId);
-            titleRef.current?.focus();
-          }
         });
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && !busy) {
-          event.preventDefault();
-          if (!dirty || window.confirm('Discard this unsaved draft?')) {
-            if (cancel) cancel();
-            else {
-              setTitle('');
-              setDescription('');
-              setDueDate('');
-              setPriority(null);
-              setFrequency('');
-              setAnchorDate('');
-              setTimeZone(initialZone);
-              setCategoryId(initialCategoryId);
-              setGroupId(initialGroupId);
-            }
-          }
-        }
       }}
       className="space-y-1"
     >
@@ -157,19 +124,14 @@ export function TaskForm({
         <button className="action action-primary" type="submit" disabled={busy}>
           {task ? 'Save changes' : 'Create task'}
         </button>
-        {cancel && (
-          <button
-            className="action"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              if (!dirty || window.confirm('Discard this unsaved draft?'))
-                cancel();
-            }}
-          >
-            Cancel
-          </button>
-        )}
+        <button
+          className="action"
+          type="button"
+          disabled={busy}
+          onClick={cancel}
+        >
+          Cancel
+        </button>
       </div>
       {task ? (
         <label className="block text-xs text-muted">

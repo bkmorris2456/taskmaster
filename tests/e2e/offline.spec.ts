@@ -36,14 +36,14 @@ test('cached shell opens and navigates offline in a fresh page without caching A
   offlinePage.on('pageerror', (error) => errors.push(error.message));
   await offlinePage.goto('/date');
   await expect(
-    offlinePage.getByRole('heading', { name: 'Date', level: 1 }),
-  ).toBeVisible();
+    offlinePage.getByRole('link', { name: 'Date', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
   await offlinePage
     .getByRole('link', { name: 'Categories', exact: true })
     .click();
   await expect(
-    offlinePage.getByRole('heading', { name: 'Categories', level: 1 }),
-  ).toBeVisible();
+    offlinePage.getByRole('link', { name: 'Categories', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
   const loadedFonts = await offlinePage.evaluate(async () => {
     const faces = await Promise.all([
       document.fonts.load('600 24px "Clash Display"'),
@@ -55,8 +55,8 @@ test('cached shell opens and navigates offline in a fresh page without caching A
   expect(loadedFonts).toEqual([['loaded'], ['loaded'], ['loaded']]);
   await offlinePage.reload();
   await expect(
-    offlinePage.getByRole('heading', { name: 'Categories', level: 1 }),
-  ).toBeVisible();
+    offlinePage.getByRole('link', { name: 'Categories', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
   const cacheUrls = await offlinePage.evaluate(async () => {
     const urls: string[] = [];
     for (const name of await caches.keys()) {

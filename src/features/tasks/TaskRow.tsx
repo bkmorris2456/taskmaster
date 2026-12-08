@@ -9,13 +9,17 @@ interface Props {
   series?: RecurrenceSeries | undefined;
   busy: boolean;
   act: (task: Task, action: TaskAction) => Promise<boolean>;
-  startEdit: (task: Task) => void;
+  startEdit: (task: Task, trigger: HTMLButtonElement) => void;
 }
 
 export function TaskRow({ task, series, busy, act, startEdit }: Props) {
   return (
-    <li className="task-row" aria-label={`Task: ${task.title}`}>
-      <div className="flex min-w-0 flex-wrap items-start gap-x-1">
+    <li
+      className="task-row"
+      data-task-id={task.id}
+      aria-label={`Task: ${task.title}`}
+    >
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start sm:gap-x-1">
         {!task.deletedAt && (
           <label className="flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center">
             <input
@@ -30,23 +34,25 @@ export function TaskRow({ task, series, busy, act, startEdit }: Props) {
             />
           </label>
         )}
-        <div className="min-w-0 flex-[1_1_8rem] self-center py-2">
+        <div
+          className={`min-w-0 self-center py-2 ${task.deletedAt ? 'col-start-2' : ''}`}
+        >
           <p
             className={
               task.completed
-                ? 'text-sm font-bold text-muted line-through'
-                : 'text-sm font-bold'
+                ? 'task-title text-sm font-bold text-muted line-through'
+                : 'task-title text-sm font-bold'
             }
           >
             {task.title}
           </p>
           {task.description && (
-            <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-muted">
+            <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs leading-5 text-muted">
               {task.description}
             </p>
           )}
           {task.priority && (
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-0.5 text-xs text-muted">
               Priority:{' '}
               {task.priority === 'normal'
                 ? 'Medium'
@@ -56,7 +62,7 @@ export function TaskRow({ task, series, busy, act, startEdit }: Props) {
             </p>
           )}
           {task.seriesId && (
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-0.5 text-xs text-muted">
               {!task.completed &&
               series?.enabled &&
               series.activeTaskId === task.id
@@ -70,23 +76,34 @@ export function TaskRow({ task, series, busy, act, startEdit }: Props) {
             </p>
           )}
           {task.dueDate && (
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-0.5 text-xs text-muted">
               Due <time dateTime={task.dueDate}>{task.dueDate}</time>
             </p>
           )}
           {task.completedAt && (
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-0.5 text-xs text-muted">
               Completed{' '}
               <time dateTime={task.completedAt}>
                 {new Date(task.completedAt).toLocaleString()}
               </time>
             </p>
           )}
+          {task.completed && task.seriesId && !task.deletedAt && (
+            <button
+              className="row-action mt-1 text-xs"
+              disabled={busy}
+              onClick={() => {
+                void act(task, 'reopenStandalone');
+              }}
+            >
+              Reopen as standalone
+            </button>
+          )}
         </div>
-        <div className="ml-auto flex max-w-full flex-wrap justify-end gap-0.5">
+        <div className="flex items-start">
           {task.deletedAt ? (
             <button
-              className="row-action"
+              className="row-action max-w-32"
               disabled={busy}
               onClick={() => {
                 void act(task, 'restore');
@@ -98,21 +115,10 @@ export function TaskRow({ task, series, busy, act, startEdit }: Props) {
             </button>
           ) : (
             <>
-              {task.completed && task.seriesId && (
-                <button
-                  className="row-action"
-                  disabled={busy}
-                  onClick={() => {
-                    void act(task, 'reopenStandalone');
-                  }}
-                >
-                  Reopen as standalone
-                </button>
-              )}
               <button
                 className="row-action"
                 disabled={busy}
-                onClick={() => startEdit(task)}
+                onClick={(event) => startEdit(task, event.currentTarget)}
               >
                 Edit
               </button>
